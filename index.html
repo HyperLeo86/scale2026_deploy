@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>业务规则评审 · Scale 2026</title>
+<meta name="description" content="切换条件，检查业务判断，记录你与 AI 对测试预期的共识。">
+<meta name="theme-color" content="#fafaf9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231b1d1e' rx='11'/%3E%3Cpath d='M8 16l12-7 12 7-12 7zM8 23l12 7 12-7' stroke='white' stroke-width='2.4' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#1b1d1f;--muted:#686c70;--line:#e3e4e5;--fade:#f5f6f6;--green:#087341;--red:#b73630;--amber:#99600a;--bg:#fafaf9}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:none;padding:0;line-height:1.4;transition:background .15s,border-color .15s,color .15s}
+button:disabled{cursor:default;opacity:.46}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #629ee1;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.35;letter-spacing:-.03em}
+svg,i,.logo{display:inline-flex;flex:none;vertical-align:middle}
+svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wrap{max-width:1168px;width:91%;margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top,.brand,.actions,.intro,.row,.spread,footer,footer>span,.heading,.sectionhead,.option,.result,.footnote,.notehead,.tag,.logtitle{display:flex;align-items:center}
+.top,.intro,.spread,footer,.heading,.sectionhead,.notehead,.logtitle{justify-content:space-between}
+.top{height:72px}
+.brand{font-size:19px;font-weight:690;letter-spacing:-.04em;gap:10px}
+.logo{background:var(--ink);color:white;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px}
+.logo svg{width:24px;height:24px}
+.vline{background:var(--line);width:1px;height:18px;margin:0 6px}
+.brand-sub{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.actions{gap:14px}
+.solid,.outline,.subtle{font-size:14px;font-weight:550;border-radius:9px;padding:10px 16px;min-height:40px}
+.solid{background:var(--ink);color:white}.solid:enabled:hover{background:#36393a}
+.outline,.subtle{background:white}.outline{border-color:#d9dcdd}.subtle{padding:8px}
+.outline:enabled:hover,.subtle:enabled:hover,.iconbtn:hover{background:var(--fade)}
+#count{border-radius:6px;background:#f0f1f1;padding:1px 7px;font-size:12px;font-variant-numeric:tabular-nums}
+.intro{margin:39px 0 25px;gap:15px}
+h1{font-size:32px;font-weight:690}
+.intro p,.description{color:var(--muted);margin-top:7px}
+.progress{min-width:150px;align-self:flex-end;margin-bottom:5px}
+#progressText{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+#progressText b{color:var(--ink);font-weight:550}
+#bars{display:flex;gap:5px;margin-top:9px}
+#bars span{height:5px;flex:1;background:#e2e3e3;border-radius:5px}
+#bars .done{background:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+nav button{min-height:76px;background:white;border-radius:14px;border:1px solid var(--line);font-size:16px;font-weight:600;gap:12px;position:relative}
+nav button:hover{border-color:#94989c}nav button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+nav svg{width:25px;height:25px;stroke-width:1.85}nav .mark{position:absolute;right:10px;top:10px}
+.mark svg{height:15px;width:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(320px,1fr);gap:22px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:19px;padding:28px;box-shadow:0 2px 4px #00000002;min-width:0}
+.simulation{padding:30px 32px 22px}
+.heading{gap:12px;align-items:flex-start}
+h2{font-size:25px;font-weight:680}
+h3{font-size:20px;font-weight:660}
+.description{font-size:14px;line-height:1.7}
+.reset,.textbutton{font-size:13px;color:var(--muted);white-space:nowrap;gap:5px;padding:5px 0}
+.reset svg,.textbutton svg{width:16px;height:16px}
+.textbutton:hover,.reset:hover{color:var(--ink);text-decoration:underline}
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;width:100%;text-align:left;font-size:16px;font-weight:550;border-radius:8px}
+.item:hover .tick{box-shadow:0 0 0 4px #0000000a}
+.tick{width:25px;height:25px;display:grid;place-items:center;flex:none;border-radius:50%;border:1.6px solid #b4b7ba}
+.tick svg{stroke-width:2.8;width:17px;height:17px}
+.tick.checked{background:var(--ink);color:white;border-color:var(--ink)}
+.fields{margin:17px 0 15px}
+.segments{display:flex;align-items:stretch;background:#f3f4f4;border-radius:10px;padding:3px;gap:2px}
+.segments button{flex:1;white-space:nowrap;border-radius:7px;min-height:34px;padding:5px 12px;font-size:14px;color:#62666a}
+.segments button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 4px #00000015;font-weight:600}
+.segments button:enabled:hover{color:var(--ink);background:#ffffffa1}
+.result{border-top:1px solid var(--line);padding-top:22px;gap:14px;align-items:flex-start}
+.result>svg{width:32px;height:32px;margin-top:4px;stroke-width:1.9}
+.result strong{font-size:27px;font-weight:680;line-height:1.4;letter-spacing:-.03em}
+.good{color:var(--green)}.bad{color:var(--red)}.waiting{color:var(--amber)}
+.result p{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.7}
+details{font-size:13px;line-height:1.75;color:var(--muted);margin:17px 0 0}
+details p{padding:8px 0 2px}
+summary{width:fit-content}summary:hover{color:var(--ink)}
+aside .description{margin-bottom:18px}
+.option{border:1px solid var(--line);border-radius:10px;padding:12px 14px;gap:10px;font-size:15px;font-weight:530;width:100%;justify-content:flex-start;margin-top:9px;min-height:47px}
+.option:enabled:hover{border-color:#a0a3a4}
+.option .radio{margin-left:auto;border-radius:50%;width:17px;height:17px;border:1.4px solid #bfc2c4}
+.option[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 4%,white)}
+.option[aria-pressed=true] .radio{border:5px solid currentColor}
+.option[aria-pressed=true].accept{color:var(--green)}
+.option[aria-pressed=true].change{color:#aa511c}
+.option[aria-pressed=true].discuss{color:#385886}
+.notehead{margin:20px 0 8px;font-size:14px;font-weight:580}
+.notehead small,small{font-size:12px;font-weight:400;color:var(--muted)}
+textarea{resize:vertical;border:1px solid #dedfe0;width:100%;border-radius:10px;padding:10px 12px;min-height:80px;line-height:1.6;font-size:14px;display:block}
+textarea::placeholder{color:#929598}
+#save{margin-top:15px;width:100%;min-height:45px;font-size:15px}
+#next{display:flex;margin:10px auto -6px;color:#484b4f}
+.tag{font-size:12px;gap:4px;padding:3px 8px;background:#f3f4f4;border-radius:6px;color:var(--muted)}
+footer{color:#808488;gap:12px;font-size:12px;padding:22px 1px 30px;flex-wrap:wrap}
+footer>span{gap:6px}footer svg{width:15px;height:15px}
+.matrix{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:16px 0 10px}
+.matrix th{font-weight:550}.matrix tr>*{text-align:center;padding:5px 0;border-bottom:1px solid #eee}
+.matrix tr>*:first-child{text-align:left;width:25%}.matrix thead th{color:var(--muted);font-size:13px;font-weight:500}
+.matrix tr:last-child>*{border:0}
+.cell{height:37px;width:80%;min-width:33px;border-radius:8px}
+.cell:hover{background:var(--fade)}.cell svg{stroke-width:2.4}
+.cell.no{color:#969a9d}.cell.yes{color:var(--green)}
+.cell.edit{border:1px dashed var(--amber);background:#fffbef}
+.cell.selected{box-shadow:0 0 0 1.5px var(--ink);background:#f6f6f5}
+.key{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.key svg{width:15px;height:15px;margin-right:3px}.key b{font-weight:500}
+.fieldline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0;font-weight:550;font-size:14px}
+.fieldline select{max-width:70%;padding:9px 26px 9px 10px;border:1px solid var(--line);background:white;border-radius:9px;font-size:14px}
+.map{display:flex;align-items:center;justify-content:space-between;gap:3px;margin:16px 0 12px}
+.map button{flex:1;border:1px solid #dadcdd;background:#fff;border-radius:9px;min-height:62px;font-size:14px;font-weight:580;position:relative}
+.map button.active,.step.current .number{background:var(--ink);color:white;border-color:var(--ink)}
+.map button:hover{border-color:var(--ink)}
+.map>svg{width:15px;color:#a0a3a4}
+.map button.picked{outline:2px solid #73787b;outline-offset:2px}
+.map button.stop{color:var(--red);border-style:dashed}
+.map button.stop.active{background:var(--red);color:white}
+.spread{gap:10px;flex-wrap:wrap}
+.step{display:flex;align-items:center;width:100%;justify-content:flex-start;text-align:left;gap:12px;position:relative;min-height:44px;border-radius:7px;font-weight:550}
+.step:enabled:hover{background:var(--fade)}
+.step .number{height:26px;width:26px;border:1px solid #d8dbdc;color:var(--muted);background:white;border-radius:50%;display:grid;place-items:center;font-size:12px;position:relative}
+.step:not(:last-child):before{content:"";position:absolute;left:12px;top:50%;height:100%;width:1px;background:var(--line)}
+.step.complete .number{color:white;background:var(--green);border-color:var(--green)}
+.step.blocked .number{color:white;background:var(--red);border-color:var(--red)}
+.step .number svg{width:15px;stroke-width:2.5}
+.step small{margin-left:auto}
+.steps{margin:12px 0}
+.row{gap:8px;flex-wrap:wrap}
+.compact{min-height:35px;padding:7px 12px;font-size:13px}
+.helper{padding:11px 14px;border-radius:9px;background:var(--fade);color:#4c5053;font-size:13px;line-height:1.7;margin:12px 0}
+dialog{border:none;border-radius:19px;padding:27px;width:min(560px,92%);max-height:85dvh;color:var(--ink);box-shadow:0 24px 100px #0002}
+dialog::backdrop{background:#14171b66;backdrop-filter:blur(3px)}
+.iconbtn{width:34px;height:34px;border-radius:8px}
+.entry{border-top:1px solid var(--line);padding:18px 0;overflow-wrap:anywhere}
+.entry p{font-size:14px;margin-top:6px;white-space:pre-wrap}.entry p.meta{color:var(--muted);font-size:13px}
+.entry .row{margin-top:10px}
+dialog .description{margin:9px 0 18px}dialog .solid{margin:0}
+#toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:.16s;background:#202224;color:white;border-radius:11px;padding:12px 19px;width:max-content;max-width:90vw;font-size:14px;z-index:10}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:960px){.wrap{width:94%}.layout{grid-template-columns:minmax(0,1fr) 295px;gap:15px}.card{padding:22px}.segments button{padding:5px 8px;font-size:13px}nav button{font-size:15px;gap:9px}.item{font-size:15px}.map{gap:2px}.map button{font-size:13px}.map>svg{width:12px}}
+@media(max-width:790px){.wrap{width:92%;max-width:640px}.layout{grid-template-columns:1fr}.top{height:62px}.brand-sub,.vline,.desktop{display:none}.actions{gap:5px}.brand{font-size:17px;gap:7px}.intro{margin:27px 0 19px}.intro p{font-size:14px}.progress{min-width:105px}h1{font-size:28px}nav{grid-template-columns:1fr 1fr;gap:9px;margin-bottom:15px}nav button{min-height:59px;font-size:15px}nav svg{width:22px;height:22px}h2{font-size:22px}.simulation{padding:23px}.option{margin-top:8px}.result strong{font-size:24px}.result>svg{width:27px;height:27px}footer{justify-content:center;gap:6px}}
+@media(max-width:520px){.wrap{width:calc(100% - 30px)}.logo{width:29px;height:29px;border-radius:8px}.brand{font-size:16px}.top button{font-size:13px;padding:7px 9px;min-height:36px;gap:5px}.top button svg{width:16px}.top #history{padding:5px}.intro{position:relative;margin:24px 0 18px}.progress{position:absolute;top:1px;right:0;min-width:93px}.intro p{font-size:13px;margin-top:8px}h1{font-size:25px}#bars{margin-top:5px}#progressText{font-size:12px}.card{padding:19px 17px;border-radius:16px}nav button{font-size:14px;gap:7px;min-height:58px;border-radius:11px}nav .mark{top:5px;right:5px}.mark svg{width:12px;height:12px}.description{font-size:13px}.item{min-height:49px;gap:6px}.phase{display:block;padding:10px 0}.phase .segments{margin-top:9px}.phase .segments button{padding:5px 3px}.tick{width:23px;height:23px}.fields{margin:11px 0 13px}.result{gap:10px;padding-top:17px}.result p{font-size:13px}.result strong{font-size:23px}.matrix,.matrix thead th{font-size:12px}.matrix tr>*:first-child{width:25%}.fieldline{flex-wrap:wrap}.map{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.map>svg{display:none}.map button{min-height:47px}.step{font-size:14px}.step small{font-size:11px}.key{gap:9px}.helper{font-size:12px}.logtitle{gap:8px;flex-wrap:wrap}h2{font-size:21px}dialog{padding:20px}.fieldline select{max-width:100%}.segments button{padding:5px 7px}}
+@media(max-width:365px){.top #history i,.brand-sub,nav .mark{display:none}.top button{padding:6px}.brand{font-size:14px}nav button{font-size:13px}.segments button{font-size:12px}.item{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><span class="logo" data-icon="logo"></span>Scale 2026<span class="vline"></span><span class="brand-sub">测试工作台</span></div>
+<div class="actions"><button id="history" class="subtle"><i data-icon="history"></i>评审记录<span id="count"></span></button>
+<button id="export" class="solid"><i data-icon="export"></i><span>导出<span class="desktop">记录</span></span></button></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>业务规则评审</h1><p>切换条件，观察结果，确认你期望的系统行为。</p></div>
+<div class="progress"><div id="progressText"></div><div id="bars"></div></div></div>
+<nav id="categories" aria-label="选择评审案例"></nav>
+<div class="layout">
+<section class="card simulation" id="simulation" aria-label="模拟业务规则"></section>
+<aside class="card" id="review" aria-label="评审当前情景"></aside>
+</div>
+<footer><span><i data-icon="shield"></i><span id="storageNote">记录仅保存在当前浏览器</span></span><span>业务规则模拟 · 未连接真实项目或执行测试</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status"></div>
+<script>'use strict';
+const $ = s => document.querySelector(s);
+const icons={
+logo:'M2 9 12 3l10 6-10 6z M2 15l10 6 10-6',
+history:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l3 2',
+export:'M12 3v12m-5-5 5 5 5-5 M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+people:'M2 21v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2 M8.5 10a3.8 3.8 0 1 1 0-7.6 3.8 3.8 0 0 1 0 7.6 M16 3a3.8 3.8 0 0 1 0 7.3 M17.5 14.3A5 5 0 0 1 22 19v2',
+nodes:'M3 2h5q2 0 2 2v5q0 2-2 2H3q-2 0-2-2V4q0-2 2-2 M16 13h5q2 0 2 2v5q0 2-2 2h-5q-2 0-2-2v-5q0-2 2-2 M5.5 11v4a2.5 2.5 0 0 0 2.5 2.5h6',
+list:'m2 5 1.7 1.7L7.5 3 M11 5h10 M2 12l1.7 1.7L7.5 10 M11 12h10 M2 19l1.7 1.7L7.5 17 M11 19h10',
+route:'M5.5 21a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7 M18.5 10a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7 M15 6.5h-4A3 3 0 0 0 10 12l4 1a2.5 2.5 0 0 1-1 4.5H9',
+check:'m5 12 4.5 4.5L19 7',cross:'m6 6 12 12M6 18 18 6',
+ok:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7.5 12l3 3 6-6',
+no:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M8.5 8.5l7 7m0-7-7 7',
+edit:'M4 16 16 4l4 4L8 20l-5 1z M14 6l4 4',
+discuss:'M20 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3z M8 9h7 M8 13h4',
+shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6z M8 12l3 3 5-6',
+arrow:'M4 12h16 M14 6l6 6-6 6',chevron:'m9 6 6 6-6 6',
+copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2 M15 5V3H3v12h2',
+pause:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 7v5l3 2'
+};
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const escapeText=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const cases=[
+ ['角色权限矩阵','people','项目结果权限','点击单元格调整期望权限，比较它与现行规则的差异。','仅模拟已生效、已指派且处于分析阶段的项目。查看指员工端结果目录，下载指已有原始文件，上传指写入空槽。运营可以指派和读取，受派生信负责写入。销售可以看合同，不代表能读结果文件。'],
+ ['业务状态转换图','nodes','项目阶段变更','选择操作人和目标阶段，试试哪些变更会被拦截。','示例从客户发起、合同已生效、尚未实际启动的项目开始。只有运营可改阶段。首次推进前需确认分析条件，终止除外。项目已启动后可跨阶段或回退。图中按常用顺序排列，不要求逐级流转。'],
+ ['业务规则清单','list','客户文件下载','切换条件，查看客户能否下载这份结果文件。','假设客户已登录、合同已生效，目标文件存在。项目归属、业务阶段、正式提交、当前文件审查和文件可见性须同时满足。替换文件会让旧审查失效。'],
+ ['核心业务链路图','route','从合同审批到客户下载','逐步推演，或加入异常，查看哪一步会受阻。','示例选用需要正式流程的产品和已绑定账号的客户。按常见业务顺序串起关键检查，省略非关键操作。此处只推演交付，不运行真实计算。']
+];
+const initial=[
+ {submitted:false,changes:{},focus:null},
+ {role:0,confirmed:false,from:0,to:1,started:false},
+ {owner:true,phase:1,submitted:true,review:true,visible:true},
+ {fault:0,done:0,stopped:false}
+];
+const clone=x=>JSON.parse(JSON.stringify(x));
+const state=clone(initial);
+const matrixEdits=[{},{}];
+const names=['matrix','stages','rules','journey'];
+let active=names.indexOf(location.hash.slice(1));
+if(active<0)active=2;
+const storeKey='scale2026:review:v1:b0d90aa';
+let records=[],memoryOnly=false,feedbackTimer;
+try{const data=JSON.parse(localStorage.getItem(storeKey)||'[]');if(Array.isArray(data))records=data;}
+catch{memoryOnly=true}
+const drafts=new Map();
+const labels=['符合预期','需要修改','待讨论'];
+const reviewIcons=['ok','edit','discuss'];
+const sourceVersion='b0d90aa';
+const roles=['运营','受派生信','其他生信','销售'];
+const ops=['查看','下载','上传','指派'];
+const stages=['项目启动','质控','下机分析','项目交付','完结','终止'];
+const phases=['分析中','项目交付','完结','终止'];
+const steps=[
+ ['合同审批','销售总监','审批生效，购买项目绑定正式流程版本。'],
+ ['样本方案确认','客户与运营','客户提交选定方案，运营复核后启动项目。'],
+ ['指派执行人','运营','项目已分配给有账号的生信人员。'],
+ ['上传并审查结果','受派生信','所有必交文件齐备，审查与当前文件版本一致。'],
+ ['正式提交','受派生信','提交成功，原始结果锁定。'],
+ ['进入交付阶段','运营','业务阶段更新为「项目交付」。'],
+ ['下载结果','客户','所属客户下载到通过审查的可见文件。']
+];
+const faults=[
+ [0,'正常交付',''],
+ [1,'产品缺少正式流程','合同审批未通过，项目不能按该产品生效。'],
+ [2,'样本方案被退回','客户需修改方案并重新提交，暂时不能启动。'],
+ [3,'执行人未绑定账号','指派失败，请选择已绑定账号的生信人员。'],
+ [4,'缺少必交文件','文件未齐，无法完成审查。请先补齐结果。'],
+ [5,'审查后替换了文件','审查记录已失效，重新审查当前文件后才能正式提交。'],
+ [6,'生信尝试更改阶段','仅运营可以手动切换业务阶段。正式提交记录仍然保留。'],
+ [7,'其他客户打开下载地址','下载被拒绝。文件与项目不属于当前客户。']
+];
+function notify(msg){
+ const t=$('#toast');t.textContent=msg;t.className='on';clearTimeout(feedbackTimer);
+ feedbackTimer=setTimeout(()=>t.className='',2600);
+}
+function persist(){
+ try{localStorage.setItem(storeKey,JSON.stringify(records));memoryOnly=false}
+ catch{memoryOnly=true}
+}
+function choices(key,items,value){
+ return `<div class="segments">${items.map((name,i)=>`<button data-key="${key}" data-value="${i}" aria-pressed="${value===i}">${name}</button>`).join('')}</div>`
+}
+function check(key,title,on){
+ return `<button class="item" data-key="${key}" role="checkbox" aria-checked="${on}"><span>${title}</span><span class="tick ${on?'checked':''}">${on?icon('check'):''}</span></button>`
+}
+function decision(title,reason,ok,conditions,extra={}){
+ return {title,reason,ok,conditions,...extra}
+}
+function download(s){
+ const reject=[];
+ if(!s.owner)reject.push('项目不属于当前客户');
+ if(![1,2].includes(s.phase))reject.push('当前阶段不开放下载，仅「项目交付」和「完结」可下载');
+ if(!s.submitted)reject.push('结果尚未正式提交');
+ if(!s.review)reject.push('当前文件没有有效审查记录');
+ if(!s.visible)reject.push('该文件不对客户开放');
+ const fields=check('owner','项目属于当前客户',s.owner)+
+ `<div class="item phase"><span>项目阶段</span>${choices('phase',phases,s.phase)}</div>`+
+ check('submitted','已正式提交交付',s.submitted)+check('review','当前文件审查有效',s.review)+check('visible','文件是客户可见的图片或表格',s.visible);
+ const allowed=!reject.length;
+ return [fields,decision(allowed?'允许下载':'拒绝下载',allowed?'全部必要条件满足，客户可以下载这份文件。':reject.join('；')+'。',allowed,
+ {'项目属于当前客户':s.owner,'项目阶段':phases[s.phase],'正式提交':s.submitted,'审查有效':s.review,'文件可见':s.visible})]
+}
+function matrix(s){
+ const base=[[1,1,0,+!s.submitted],[1,1,+!s.submitted,0],[0,0,0,0],[0,0,0,0]];
+ const report={},differences=[];
+ const rows=roles.map((role,i)=>{
+  report[role]={};
+  return `<tr><th scope="row">${role}</th>${ops.map((op,j)=>{
+    const id=i*4+j,was=!!base[i][j],edited=!!s.changes[id],now=edited?!was:was;
+    report[role][op]=was;
+    if(edited)differences.push(`${role} · ${op}由“${was?'允许':'禁止'}”改为“${now?'允许':'禁止'}”`);
+    return `<td><button class="cell ${now?'yes':'no'} ${edited?'edit':''} ${s.focus===id?'selected':''}" data-cell="${id}" aria-label="${role} · ${op}" aria-pressed="${now}" title="${role} · ${op}，现行${was?'允许':'禁止'}，点击调整">${icon(now?'check':'cross')}</button></td>`
+  }).join('')}</tr>`
+ }).join('');
+ const fields=`<div class="fieldline">结果状态${choices('submitted',['提交前','正式提交后'],+s.submitted)}</div>
+ <table class="matrix"><thead><tr><th scope="col">员工角色</th>${ops.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+ <div class="key"><span><b class="good">${icon('check')}</b>允许</span><span>${icon('cross')}禁止</span><span>虚线框为你的调整</span></div>`;
+ return [fields,decision(differences.length?`${differences.length} 项权限调整`:'与现行权限一致',differences.length?differences.join('；')+'。':s.submitted?'结果已锁定，运营和受派生信仍可查看、下载。':'运营可以指派，只有受派生信可以上传结果。',differences.length?null:true,
+ {'正式提交':s.submitted,'现行权限':report},{proposals:differences})]
+}
+function transition(s){
+ const same=s.from===s.to;
+ const blocked=s.role!==0?'仅运营可以手动调整项目阶段。':!s.started&&!s.confirmed&&s.to!==5?'客户的分析条件尚未确认，无法首次推进项目。':'';
+ const allowed=!blocked&&!same;
+ const fields=`<div class="fieldline">操作人${choices('role',['运营','生信','销售'],s.role)}</div>
+ ${s.started?'<div class="helper">项目已进入后续阶段，不再检查首次启动条件。</div>':check('confirmed','客户分析条件已确认',s.confirmed)}
+ <div class="map">${stages.map((name,i)=>`${i>0&&i<5?icon('chevron'):''}<button class="${i===5?'stop':''} ${i===s.from?'active':''} ${i===s.to?'picked':''}" data-key="to" data-value="${i}" aria-pressed="${i===s.to}">${name}</button>`).join('')}</div>
+ <div class="spread"><div class="key"><span>当前 · ${stages[s.from]}</span><span>目标 · ${stages[s.to]}</span></div>
+ <button class="outline compact" id="move" ${allowed?'':'disabled'}>移至目标阶段${icon('arrow')}</button></div>`;
+ return [fields,decision(same?'当前阶段':allowed?'允许转换':'禁止转换',same?`当前为「${stages[s.from]}」，请选择下一个目标阶段。`:`${stages[s.from]} → ${stages[s.to]}。${blocked||(s.to===5?'运营可直接终止该项目。':'本次变更满足要求，可以移动到目标阶段。')}`,same?null:allowed,
+ {'操作人':['运营','生信','销售'][s.role],'当前阶段':stages[s.from],'目标阶段':stages[s.to],'已经启动或进入后续阶段':s.started,'分析条件已确认':s.confirmed},{incomplete:same})]
+}
+function journey(s){
+ const fault=faults[s.fault],last=s.done===steps.length;
+ const fields=`<div class="fieldline"><label for="fault">推演情景</label><select id="fault">${faults.map((f,i)=>`<option value="${i}" ${i===s.fault?'selected':''}>${f[1]}</option>`).join('')}</select></div>
+ <div class="steps">${steps.map(([name,role],i)=>{
+ const done=i<s.done,blocked=i===s.done&&s.stopped;
+ return `<button class="step ${done?'complete':blocked?'blocked':i===s.done?'current':''}" data-step="${i+1}"><span class="number">${done?icon('check'):blocked?icon('cross'):i+1}</span>${name}<small>${blocked?'已阻断 · ':s.stopped&&!done?'未执行 · ':''}${role}</small></button>`
+ }).join('')}</div>
+ <div class="spread"><button id="back" class="textbutton" ${!s.done&&!s.stopped?'disabled':''}>退回一步</button><div class="row">
+ ${s.stopped?'<button class="solid compact" id="repair">排除异常并继续</button>':last?'<button class="outline compact" id="replay">重新推演</button>':`<button class="outline compact" id="run">推演到底</button><button class="solid compact" id="forward">下一步${icon('arrow')}</button>`}</div></div>`;
+ const result=s.stopped?'流程受阻':last?'交付完成':s.done?`已通过 ${s.done} / 7 步`:'等待推演';
+ const why=s.stopped?fault[2]:s.done?steps[s.done-1][2]:'点击步骤可直接推演到该处，也可以逐步前进。';
+ return [fields,decision(result,why,s.stopped?false:last?true:null,{'情景':fault[1],'已通过':steps.slice(0,s.done).map(r=>r[0]),'阻断处':s.stopped?steps[s.done][0]:null},{incomplete:!s.done&&!s.stopped})]
+}
+function evaluate(){return [matrix,transition,download,journey][active](state[active])}
+function simulateTo(target){
+ const s=state[3],at=faults[s.fault][0];
+ s.stopped=!!at&&target>=at;
+ s.done=s.stopped?at-1:target;
+}
+function keyFor(){
+ const data=clone(state[active]);delete data.focus;
+ return active+'|'+JSON.stringify(data)
+}
+const saved=()=>records.find(r=>r.key===keyFor());
+function draft(){
+ const key=keyFor(),old=saved();
+ if(!drafts.has(key))drafts.set(key,{choice:old?.choice??(active===0&&Object.keys(state[0].changes).length?1:-1),note:old?.note||''});
+ return drafts.get(key)
+}
+function nav(){
+ const done=new Set(records.map(r=>r.index));
+ $('#count').textContent=records.length;
+ $('#progressText').innerHTML=`已评审案例 <b>${done.size} / 4</b>`;
+ $('#bars').innerHTML=cases.map((_,i)=>`<span class="${done.has(i)?'done':''}"></span>`).join('');
+ $('#categories').innerHTML=cases.map(([name,img],i)=>`<button data-case="${i}" aria-pressed="${i===active}">${icon(img)}${name}${done.has(i)?`<span aria-label="已评审" class="mark">${icon('ok')}</span>`:''}</button>`).join('');
+ $('#storageNote').textContent=memoryOnly?'浏览器存储不可用，请在离开前导出记录':'记录仅保存在当前浏览器'
+}
+function render(){
+ const [fields,r]=evaluate();
+ const [, ,name,desc,rule]=cases[active];
+ const open=$('#simulation details')?.open;
+ $('#simulation').innerHTML=`<div class="heading"><h2>${name}</h2><button class="reset" id="reset">${icon('history')}重置</button></div><p class="description">${desc}</p>
+ <div class="fields">${fields}</div>
+ <div class="result ${r.ok===null?'':r.ok?'good':'bad'}" role="status">${icon(r.ok===null?(active===0?'edit':'pause'):r.ok?'ok':'no')}<div><strong>${r.title}</strong><p>${r.reason}</p></div></div>
+ <details ${open?'open':''}><summary>查看判定依据</summary><p>${rule}</p><small>Scale 2026 · 规则版本 ${sourceVersion}</small></details>`;
+ review()
+}
+function review(){
+ const old=saved(),d=draft(),r=evaluate()[1],edit=r.proposals?.length>0;
+ const dirty=d.choice!==(old?.choice??-1)||d.note!==(old?.note||'');
+ const subject=edit?'权限调整将作为修改建议记录。':r.incomplete?'请先推演一个有效情景。':'当前判断符合你的业务预期吗？';
+ $('#review').innerHTML=`<div class="sectionhead"><h3>你的评审</h3><span class="tag" id="reviewTag">${dirty?'未保存':old?'已保存':'待评审'}</span></div>
+ <p class="description">${subject}</p>
+ <div id="opinions">${labels.map((x,i)=>`<button class="option ${['accept','change','discuss'][i]}" data-choice="${i}" aria-pressed="${d.choice===i}" ${r.incomplete||edit&&i===0?'disabled':''}>${icon(reviewIcons[i])}${x}<span class="radio"></span></button>`).join('')}</div>
+ <label for="note" class="notehead">评审备注 <small>${d.choice===1&&!edit?'请写下期望的行为':'选填'}</small></label>
+ <textarea id="note" rows="3" maxlength="2000" placeholder="写下你的判断，或需要 AI 再确认的问题…" ${r.incomplete?'disabled':''}>${escapeText(d.note)}</textarea>
+ <button id="save" class="solid" ${d.choice===-1||r.incomplete?'disabled':''}>${icon('check')}${old?'更新评审':'保存评审'}</button>
+ <button id="next" class="textbutton">下一个案例${icon('arrow')}</button>`
+}
+function save(){
+ const d=draft(),r=evaluate()[1];
+ if(r.incomplete||d.choice===-1)return;
+ if(d.choice===1&&!r.proposals?.length&&!d.note.trim()){notify('请写下希望系统如何处理');$('#note').focus();return}
+ const key=keyFor();
+ const item={key,index:active,state:clone(state[active]),...d,at:new Date().toISOString(),type:cases[active][0],scenario:cases[active][2],conditions:r.conditions,expected:r.title,reason:r.reason,proposals:r.proposals||[],verdict:labels[d.choice]};
+ records=[item,...records.filter(x=>x.key!==key)];
+ persist();nav();review();notify(memoryOnly?'已暂存，请及时导出':'评审已保存，可在「评审记录」中查看')
+}
+function go(i,scroll=false){
+ $('#toast').className='';
+ active=i;
+ if(location.hash!=='#'+names[i])history.replaceState(null,'','#'+names[i]);
+ $('#simulation').innerHTML='';
+ nav();render();
+ if(scroll)$('#categories').scrollIntoView({block:'start'})
+}
+$('#categories').onclick=e=>{
+ const btn=e.target.closest('[data-case]');if(btn){go(+btn.dataset.case);$('#categories [aria-pressed=true]').focus({preventScroll:true})}
+};
+window.onhashchange=()=>{const i=names.indexOf(location.hash.slice(1));if(i!==-1)go(i)};
+$('#review').oninput=e=>{
+ if(e.target.id==='note'){draft().note=e.target.value;$('#reviewTag').textContent='未保存'}
+};
+$('#review').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.choice!==undefined){draft().choice=+b.dataset.choice;review();$('#opinions [aria-pressed=true]').focus({preventScroll:true})}
+ if(b.id==='save')save();
+ if(b.id==='next')go((active+1)%4,true)
+};
+$('#simulation').onchange=e=>{if(e.target.id==='fault'){state[3]={fault:+e.target.value,done:0,stopped:false};render();$('#fault').focus({preventScroll:true})}};
+$('#simulation').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const s=state[active],{key,value,cell,step}=b.dataset;
+ let selector=b.id?'#'+b.id:null;
+ if(key){
+  if(active===0){matrixEdits[+s.submitted]=s.changes;s.focus=null;s.submitted=!!+value;s.changes=matrixEdits[+value]}
+  else s[key]=value===undefined?!s[key]:+value;
+  selector=`[data-key="${key}"]${value!==undefined?`[data-value="${value}"]`:''}`
+ }else if(cell!==undefined){
+  if(s.changes[cell])delete s.changes[cell];else s.changes[cell]=true;
+  s.focus=+cell;selector=`[data-cell="${cell}"]`
+ }else if(step){simulateTo(+step);selector=`[data-step="${step}"]`}
+ else switch(b.id){
+  case 'reset':state[active]=clone(initial[active]);if(active===0){matrixEdits[0]={};matrixEdits[1]={}}break;
+  case 'move':s.from=s.to;s.started=true;break;
+  case 'back':simulateTo(s.stopped?s.done:Math.max(0,s.done-1));break;
+  case 'run':simulateTo(steps.length);break;
+  case 'forward':simulateTo(s.done+1);break;
+  case 'repair':s.fault=0;simulateTo(s.done+1);break;
+  case 'replay':simulateTo(0);break;
+  default:return
+ }
+ render();
+ if(selector)$(selector)?.focus({preventScroll:true})
+};
+const dialog=$('#dialog');
+function showDialog(title,body){
+ dialog.innerHTML=`<div class="sectionhead"><h3 id="dialogTitle">${title}</h3><button class="iconbtn" id="close" aria-label="关闭">${icon('cross')}</button></div>${body}`;
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0
+}
+function summary(item){
+ const fields=Object.entries(item.conditions).filter(([,v])=>v!==null&&typeof v!=='object').map(([k,v])=>k+' · '+(typeof v==='boolean'?(v?'是':'否'):v));
+ return fields.join('，')
+}
+function showHistory(){
+ showDialog('评审记录',`<p class="description">${records.length?`共 ${records.length} 条。打开记录，可继续推演或修订意见。`:'暂时没有记录。选择一个判断并保存，即可在这里回看。'}</p>
+ ${records.map((item,i)=>`<article class="entry"><div class="logtitle"><b>${escapeText(item.scenario)}</b><span class="tag">${escapeText(item.verdict)}</span></div><p class="meta">${escapeText(summary(item))}</p><p>${escapeText(item.expected+' · '+item.reason)}</p>
+ ${item.note?`<p>备注　${escapeText(item.note)}</p>`:''}<div class="spread"><small>${new Date(item.at).toLocaleString('zh-CN',{hour12:false})}</small><div class="row"><button class="subtle compact" data-delete="${i}">删除</button><button class="outline compact" data-open="${i}">打开情景</button></div></div></article>`).join('')}
+ ${records.length?'<button class="solid" id="toExport">导出记录</button>':''}`)
+}
+function exportData(){
+ return {project:'Scale 2026',ruleVersion:sourceVersion,generatedAt:new Date().toISOString(),type:'人工评审的模拟情景，不代表自动化测试结果',records:records.map(({key,state,index,choice,...item})=>({...item,rule:cases[index][4]}))}
+}
+function textForAI(){
+ const data=exportData();
+ return `请依据以下 Scale 2026 人工评审记录整理自动化测试用例。规则版本 ${sourceVersion}。对“符合预期”生成前置条件、动作和断言；“需要修改”区分现行规则与期望行为；“待讨论”列出问题，不要擅自定案。以下为模拟情景，不是测试执行结果。\n\n`+
+ data.records.map((r,i)=>`${i+1}. ${r.type} / ${r.scenario} · ${r.verdict}\n条件：${JSON.stringify(r.conditions)}\n推演：${r.expected}。${r.reason}\n评审意见：${r.note||'无'}\n规则依据：${r.rule}`).join('\n\n')
+}
+function showExport(){
+ showDialog('导出评审记录',records.length?`<p class="description">将 ${records.length} 条已保存的情景、判定依据和评审意见交给 AI。未保存的草稿不会导出。</p>
+ <textarea id="transfer" readonly rows="9" aria-label="给 AI 的评审摘要">${escapeText(textForAI())}</textarea>
+ <div class="spread" style="margin-top:16px"><button class="outline" id="json">${icon('export')}下载 JSON</button><button class="solid" id="copy">${icon('copy')}复制给 AI</button></div><p id="copied" role="status" class="description" style="margin-bottom:0"></p>`:
+ '<p class="description">还没有已保存的评审。请先推演情景、选择意见并保存，再导出给 AI。</p><button id="closeEmpty" class="solid">返回评审</button>')
+}
+$('#history').onclick=showHistory;$('#export').onclick=showExport;
+dialog.onclick=async e=>{
+ const b=e.target.closest('button');
+ if(!b){if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)dialog.close()}return}
+ if(['close','closeEmpty'].includes(b.id))dialog.close();
+ if(b.id==='toExport')showExport();
+ if(b.dataset.open!==undefined){
+  const r=records[+b.dataset.open];state[r.index]=clone(r.state);drafts.delete(r.key);dialog.close();go(r.index,true)
+ }
+ if(b.dataset.delete!==undefined){
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='确认删除？';return}
+  const [removed]=records.splice(+b.dataset.delete,1);drafts.delete(removed.key);persist();nav();review();showHistory()
+ }
+ if(b.id==='json'){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(exportData(),null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='scale2026-review-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+ }
+ if(b.id==='copy'){
+  const target=$('#transfer');
+  try{await navigator.clipboard.writeText(target.value);$('#copied').textContent='已复制，可以粘贴给 AI。'}
+  catch{target.select();$('#copied').textContent='文本已选中，请使用系统复制功能。'}
+ }
+};
+nav();render();
+</script>
+</body>
+</html>
